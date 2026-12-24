@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>百變怪的聖誕特別邀請 💜🎄</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+
+    :root {
+      --bg-top: #1a102b;
+      --ditto-main: #c78be8;
+      --ditto-light: #dfaef7;
+      --ditto-dark: #9c5ec2;
+      --gold: #f6d365;
+      --red-soft: #e63946;
+      --cream: #fff8f5;
+      --card-bg: rgba(255, 255, 255, 0.09);
+      --card-border: rgba(223, 174, 247, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top, #3b1f5e 0%, var(--bg-top) 55%, #0e0718 100%);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    canvas#snow-canvas,
+    canvas#celebration-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    canvas#snow-canvas { z-index: 1; }
+    canvas#celebration-canvas { z-index: 20; }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* 多隻不同造型百變怪 */
+    .ditto-squad {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ditto-item {
+      width: 82px;
+      height: auto;
+      filter: drop-shadow(0 10px 18px rgba(199, 139, 232, 0.38));
+      animation: squish 2.6s ease-in-out infinite;
+      transform-origin: bottom center;
+      user-select: none;
+    }
+
+    .ditto-item.big { width: 104px; }
+    .ditto-item.d-delay-1 { animation-delay: -0.7s; }
+    .ditto-item.d-delay-2 { animation-delay: -1.4s; }
+    .ditto-item.d-delay-3 { animation-delay: -2.1s; }
+
+    @keyframes squish {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      45% { transform: scale(1.06, 0.93) translateY(4px); }
+      70% { transform: scale(0.96, 1.05) translateY(-6px); }
+    }
+
+    .bg-ditto {
+      position: fixed;
+      width: 72px;
+      opacity: 0.25;
+      z-index: 2;
+      pointer-events: none;
+      animation: floatBg 5s ease-in-out infinite;
+    }
+
+    .bg-ditto.d1 { top: 7%; left: 5%; animation-delay: 0s; }
+    .bg-ditto.d2 { top: 13%; right: 6%; animation-delay: -1.5s; transform: scaleX(-1); }
+    .bg-ditto.d3 { bottom: 9%; left: 7%; animation-delay: -2.8s; }
+    .bg-ditto.d4 { bottom: 11%; right: 6%; animation-delay: -3.6s; transform: scaleX(-1); }
+
+    @keyframes floatBg {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    /* 封面 & 主卡片 */
+    .envelope-screen,
+    .invite-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 36px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+    }
+
+    .envelope-screen { text-align: center; }
+    .envelope-screen.hidden { display: none; }
+
+    .invite-card {
+      display: none;
+      animation: fadeUp 0.7s ease forwards;
+    }
+    .invite-card.visible { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    h1 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff8f5 0%, var(--ditto-light) 55%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.96rem;
+      line-height: 1.75;
+      color: rgba(255, 248, 245, 0.88);
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      letter-spacing: 1px;
+      background: rgba(223, 174, 247, 0.16);
+      border: 1px solid rgba(223, 174, 247, 0.45);
+      color: var(--ditto-light);
+      margin-bottom: 10px;
+    }
+
+    .letter-body {
+      font-size: 0.96rem;
+      line-height: 1.8;
+      color: rgba(255, 248, 245, 0.93);
+      margin-bottom: 20px;
+    }
+
+    .letter-body p + p { margin-top: 10px; }
+
+    .letter-body p + p { margin-top: 10px; }
+
+    /* 分散在頁面各處的百變怪精靈 */
+    .floating-ditto {
+      position: fixed;
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      border-radius: 16px;
+      z-index: 3;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 6px 14px rgba(199, 139, 232, 0.45));
+      transition: transform 0.25s ease;
+      animation: floatDitto 4.5s ease-in-out infinite;
+    }
+
+    .floating-ditto.cover {
+      object-fit: cover;
+      border: 2px solid rgba(223, 174, 247, 0.45);
+    }
+
+    .floating-ditto:hover {
+      transform: scale(1.25) rotate(6deg) !important;
+      z-index: 15;
+    }
+
+    @keyframes floatDitto {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-12px) rotate(calc(var(--rot, 0deg) + 6deg)); }
+    }
+
+    /* 1. 倒數計時器 */
+    .countdown-box {
+      background: rgba(246, 211, 101, 0.12);
+      border: 1px solid rgba(246, 211, 101, 0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: var(--gold);
+    }
+
+    .countdown-time {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-top: 4px;
+      color: #fff8f5;
+    }
+
+    /* 2. 百變怪對話泡泡 */
+    .ditto-bubble {
+      position: fixed;
+      z-index: 30;
+      background: rgba(255, 248, 245, 0.95);
+      color: #2b193d;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: bubblePop 1.8s ease forwards;
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+      15% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -26px) scale(0.95); }
+    }
+
+    /* 3. 音樂開關按鈕 */
+    .music-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 25;
+      appearance: none;
+      border: 1px solid rgba(223, 174, 247, 0.45);
+      background: rgba(26, 16, 43, 0.72);
+      backdrop-filter: blur(10px);
+      color: var(--cream);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .music-toggle:hover { transform: scale(1.05); }
+
+    .details-box {
+      background: rgba(14, 7, 24, 0.38);
+      border: 1px solid rgba(223, 174, 247, 0.18);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+
+    .detail-item + .detail-item {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(223, 174, 247, 0.2);
+    }
+
+    .detail-icon { font-size: 1.15rem; flex-shrink: 0; }
+    .detail-label {
+      font-size: 0.76rem;
+      color: var(--ditto-light);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* 吃完飯想幹嘛區塊 */
+    .after-dinner-box {
+      background: rgba(199, 139, 232, 0.1);
+      border: 1px solid rgba(223, 174, 247, 0.28);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+
+    .after-dinner-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid rgba(223, 174, 247, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.selected {
+      background: linear-gradient(135deg, #b86ee6, #e63946);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(184, 110, 230, 0.4);
+    }
+
+    .custom-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(223, 174, 247, 0.3);
+      background: rgba(14, 7, 24, 0.5);
+      color: var(--cream);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .custom-input::placeholder { color: rgba(255, 248, 245, 0.45); }
+    .custom-input:focus { border-color: var(--ditto-light); }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: #fff;
+      background: linear-gradient(135deg, #b86ee6, #e63946);
+      box-shadow: 0 10px 26px rgba(184, 110, 230, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 32px rgba(184, 110, 230, 0.58);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid rgba(223, 174, 247, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 248, 245, 0.88);
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 0.93rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover { background: rgba(223, 174, 247, 0.16); }
+
+    .accepted-banner {
+      display: none;
+      text-align: center;
+      padding: 20px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(199, 139, 232, 0.22), rgba(230, 57, 70, 0.2));
+      border: 1px solid rgba(246, 211, 101, 0.5);
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .accepted-banner.visible { display: block; }
+
+    .accepted-banner h2 {
+      font-family: 'Noto Serif TC', serif;
+      color: var(--gold);
+      font-size: 1.28rem;
+      margin-bottom: 8px;
+    }
+
+    .accepted-banner p {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: var(--cream);
+      margin-bottom: 14px;
+    }
+
+    .copy-hint {
+      font-size: 0.8rem;
+      color: var(--gold);
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: rgba(255, 248, 245, 0.48);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="celebration-canvas"></canvas>
+
+  <button id="music-toggle" class="music-toggle">🎵 播放聖誕音樂</button>
+
+  <!-- 背景漂浮百變怪 -->
+  <img src="./ditto.png" alt="" class="bg-ditto d1" />
+  <img src="./ditto.png" alt="" class="bg-ditto d2" />
+  <img src="./ditto.png" alt="" class="bg-ditto d3" />
+  <img src="./ditto.png" alt="" class="bg-ditto d4" />
+
+  <main class="container">
+    <!-- 第一幕：多種百變怪封面 -->
+    <section id="envelope-screen" class="envelope-screen">
+      <div class="ditto-squad">
+        <!-- 戴聖誕帽百變怪 -->
+        <svg class="ditto-item d-delay-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="聖誕帽百變怪">
+          <path d="M42,148 C30,136 28,112 40,98 C34,82 48,66 68,72 C82,58 118,58 132,72 C152,66 166,82 160,98 C172,112 170,136 158,148 C146,162 126,158 100,160 C74,158 54,162 42,148 Z" fill="#c78be8" stroke="#9c5ec2" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="80" cy="108" r="4.2" fill="#2b193d"/>
+          <circle cx="120" cy="108" r="4.2" fill="#2b193d"/>
+          <path d="M84,120 Q100,130 116,120" fill="none" stroke="#2b193d" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M62,72 C72,32 114,22 136,46 C142,52 146,60 138,70 Z" fill="#e63946" stroke="#a41623" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="56" y="65" width="88" height="16" rx="8" fill="#fff8f5" stroke="#e5d9e8" stroke-width="2"/>
+          <circle cx="142" cy="44" r="10" fill="#fff8f5" stroke="#e5d9e8" stroke-width="2"/>
+        </svg>
+
+        <!-- 原版舉手百變怪 -->
+        <img src="./ditto.png" alt="舉手百變怪" class="ditto-item big" />
+
+        <!-- 異色藍色百變怪 -->
+        <svg class="ditto-item d-delay-2" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="異色藍色百變怪">
+          <path d="M42,148 C30,136 28,112 40,98 C34,82 48,66 68,72 C82,58 118,58 132,72 C152,66 166,82 160,98 C172,112 170,136 158,148 C146,162 126,158 100,160 C74,158 54,162 42,148 Z" fill="#72c7f2" stroke="#4299d1" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="70" cy="88" rx="14" ry="7" fill="#a8e1ff" opacity="0.7" transform="rotate(-15 70 88)"/>
+          <circle cx="80" cy="108" r="4.2" fill="#172a3a"/>
+          <circle cx="120" cy="108" r="4.2" fill="#172a3a"/>
+          <path d="M84,120 Q100,130 116,120" fill="none" stroke="#172a3a" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h1>百變怪軍團送來邀請函！</h1>
+      <p class="subtitle">
+        好幾隻軟綿綿的百變怪集合起來，<br />
+        要把這份聖誕約會邀請交給最可愛的妳 💜🎄
+      </p>
+      <button id="open-btn" class="btn-primary">點開百變怪的信 💌</button>
+    </section>
+
+    <!-- 第二幕：邀請函內容 -->
+    <section id="invite-card" class="invite-card">
+      <div class="card-header">
+        <div class="ditto-squad">
+          <!-- 舉手百變怪 -->
+          <img src="./ditto.png" alt="舉手百變怪" class="ditto-item" />
+          <!-- 愛心眼百變怪 -->
+          <svg class="ditto-item d-delay-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="愛心眼百變怪">
+            <path d="M42,148 C30,136 28,112 40,98 C34,82 48,66 68,72 C82,58 118,58 132,72 C152,66 166,82 160,98 C172,112 170,136 158,148 C146,162 126,158 100,160 C74,158 54,162 42,148 Z" fill="#c78be8" stroke="#9c5ec2" stroke-width="4" stroke-linejoin="round"/>
+            <text x="72" y="114" font-size="22" fill="#e63946">♥</text>
+            <text x="112" y="114" font-size="22" fill="#e63946">♥</text>
+            <path d="M84,122 Q100,132 116,122" fill="none" stroke="#2b193d" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <!-- 變身皮卡丘臉百變怪 -->
+          <svg class="ditto-item d-delay-3" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="變身皮卡丘百變怪">
+            <path d="M62,74 L48,34 L82,62 Z" fill="#ffd166" stroke="#d4a024" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M138,74 L152,34 L118,62 Z" fill="#ffd166" stroke="#d4a024" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M42,148 C30,136 28,112 40,98 C34,82 48,66 68,72 C82,58 118,58 132,72 C152,66 166,82 160,98 C172,112 170,136 158,148 C146,162 126,158 100,160 C74,158 54,162 42,148 Z" fill="#ffd166" stroke="#d4a024" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="80" cy="108" r="4" fill="#2b193d"/>
+            <circle cx="120" cy="108" r="4" fill="#2b193d"/>
+            <circle cx="64" cy="118" r="7" fill="#e63946" opacity="0.8"/>
+            <circle cx="136" cy="118" r="7" fill="#e63946" opacity="0.8"/>
+            <path d="M86,120 Q100,128 114,120" fill="none" stroke="#2b193d" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>親愛的，一起過聖誕吧 💜</h1>
+      </div>
+
+      <div class="letter-body">
+        <p>
+          雖然百變怪可以「變身」成任何樣子，但對我來說，最喜歡的永遠是原本的妳。
+        </p>
+        <p>
+          今年的聖誕節，想跟妳一起吃頓溫暖的晚餐、看看閃閃發亮的聖誕樹，像百變怪一樣軟綿綿地黏在一起！
+        </p>
+      </div>
+
+      <div class="details-box">
+        <div class="detail-item">
+          <span class="detail-icon">📅</span>
+          <div>
+            <span class="detail-label">約會時間</span>
+            <span>2026 年 12 月 25 日（聖誕節）晚上 19:00</span>
+          </div>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon">📍</span>
+          <div>
+            <span class="detail-label">約會地點</span>
+            <span>我來接妳，一起去吃聖誕大餐 🍽️</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. 倒數計時器 -->
+      <div class="countdown-box">
+        <div>⏳ 距離我們聖誕見面還有</div>
+        <div id="countdown-time" class="countdown-time">計算中...</div>
+      </div>
+
+      <!-- 給女朋友填寫吃完飯想幹嘛 -->
+      <div id="after-dinner-box" class="after-dinner-box">
+        <div class="after-dinner-title">✨ 吃完飯後，妳想幹嘛呢？（可複選或自己填）</div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip" data-value="看聖誕樹拍照 📸">看聖誕樹拍照 📸</button>
+          <button type="button" class="chip" data-value="逛街散步 🛍️">逛街散步 🛍️</button>
+          <button type="button" class="chip" data-value="看場電影 🎬">看場電影 🎬</button>
+          <button type="button" class="chip" data-value="喝杯熱飲聊天 ☕">喝杯熱飲聊天 ☕</button>
+          <button type="button" class="chip" data-value="回家抱抱耍廢 🛋️">回家抱抱耍廢 🛋️</button>
+        </div>
+        <input
+          type="text"
+          id="custom-plan"
+          class="custom-input"
+          placeholder="或是直接寫下妳想做的事（例如：去吃甜點、去夾娃娃...）"
+        />
+      </div>
+
+      <div id="actions" class="actions">
+        <button id="accept-btn" class="btn-primary">好呀，一起過聖誕！💜</button>
+        <button id="shy-btn" class="btn-secondary">百變怪先變身看看 🙈</button>
+      </div>
+
+      <div id="accepted-banner" class="accepted-banner">
+        <h2>耶！百變怪開心到彈起來了 ✨</h2>
+        <p id="summary-text"></p>
+        <button id="copy-btn" class="btn-primary">直接用 LINE 傳給我 💬</button>
+        <div id="copy-hint" class="copy-hint"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // 1. 飄雪動畫
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvas(canvas) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      resizeCanvas(snowCanvas);
+      const count = Math.min(110, Math.floor(window.innerWidth / 8));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 3 + 1.2,
+        speedY: Math.random() * 1.2 + 0.5,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.6 + 0.3
+      }));
+    }
+
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const flake of snowflakes) {
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 245, 255, ${flake.opacity})`;
+        snowCtx.fill();
+
+        flake.y += flake.speedY;
+        flake.x += flake.speedX;
+
+        if (flake.y > snowCanvas.height) {
+          flake.y = -flake.r;
+          flake.x = Math.random() * snowCanvas.width;
+        }
+        if (flake.x > snowCanvas.width) flake.x = 0;
+        if (flake.x < 0) flake.x = snowCanvas.width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    // 2. 慶祝粒子特效
+    const celebCanvas = document.getElementById('celebration-canvas');
+    const celebCtx = celebCanvas.getContext('2d');
+    let particles = [];
+    let animatingCelebration = false;
+
+    function launchCelebration() {
+      resizeCanvas(celebCanvas);
+      const colors = ['#c78be8', '#dfaef7', '#72c7f2', '#ffd166', '#e63946', '#ffffff'];
+      for (let i = 0; i < 100; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 7 + 3;
+        particles.push({
+          x: celebCanvas.width / 2,
+          y: celebCanvas.height / 2,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 2,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          gravity: 0.14
+        });
+      }
+      if (!animatingCelebration) {
+        animatingCelebration = true;
+        drawCelebration();
+      }
+    }
+
+    function drawCelebration() {
+      celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha *= 0.975;
+
+        celebCtx.save();
+        celebCtx.globalAlpha = p.alpha;
+        celebCtx.fillStyle = p.color;
+        celebCtx.beginPath();
+        celebCtx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+        celebCtx.fill();
+        celebCtx.restore();
+      }
+
+      if (particles.length > 0) {
+        requestAnimationFrame(drawCelebration);
+      } else {
+        animatingCelebration = false;
+      }
+    }
+
+    // 3. 互動邏輯
+    const openBtn = document.getElementById('open-btn');
+    const envelopeScreen = document.getElementById('envelope-screen');
+    const inviteCard = document.getElementById('invite-card');
+    const acceptBtn = document.getElementById('accept-btn');
+    const shyBtn = document.getElementById('shy-btn');
+    const actions = document.getElementById('actions');
+    const acceptedBanner = document.getElementById('accepted-banner');
+    const afterDinnerBox = document.getElementById('after-dinner-box');
+    const chips = document.querySelectorAll('.chip');
+    const customPlanInput = document.getElementById('custom-plan');
+    const summaryText = document.getElementById('summary-text');
+    const copyBtn = document.getElementById('copy-btn');
+    const copyHint = document.getElementById('copy-hint');
+
+    let replyMessage = '';
+
+    openBtn.addEventListener('click', () => {
+      envelopeScreen.classList.add('hidden');
+      inviteCard.classList.add('visible');
+      if (!isPlayingMusic) toggleMusic();
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('selected');
+      });
+    });
+
+    acceptBtn.addEventListener('click', () => {
+      const selectedChips = Array.from(document.querySelectorAll('.chip.selected')).map(
+        (el) => el.dataset.value
+      );
+      const customText = customPlanInput.value.trim();
+      const plans = [...selectedChips];
+      if (customText) plans.push(customText);
+
+      const planStr = plans.length > 0 ? plans.join('、') : '交給你安排囉 💜';
+
+      replyMessage = `我答應你的聖誕邀請啦！🎄💜\n12/25 晚上 19:00 見～\n吃完飯我想：${planStr}`;
+
+      summaryText.innerHTML = `約定好囉，12/25 晚上 19:00 見！<br />吃完飯行程：<strong>${planStr}</strong>`;
+      afterDinnerBox.style.display = 'none';
+      actions.style.display = 'none';
+      acceptedBanner.classList.add('visible');
+      launchCelebration();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(replyMessage);
+      } catch {}
+      const lineUrl = `https://line.me/R/share?text=${encodeURIComponent(replyMessage)}`;
+      window.open(lineUrl, '_blank');
+      copyHint.textContent = '已為妳打開 LINE（同時也複製好文字囉 💜）';
+    });
+
+    const shyTexts = [
+      '變身失敗，還是最喜歡妳 🥺',
+      '百變怪要融化在地板上了 🫠',
+      '快選好吃完飯想幹嘛，按左邊出發 💜'
+    ];
+    let shyCount = 0;
+
+    shyBtn.addEventListener('click', () => {
+      shyBtn.textContent = shyTexts[shyCount % shyTexts.length];
+      shyCount++;
+    });
+
+    window.addEventListener('resize', () => {
+      initSnow();
+      resizeCanvas(celebCanvas);
+    });
+
+    initSnow();
+    drawSnow();
+
+    // 4. 將 20 隻拆開的百變怪分散到頁面各處
+    const scatteredDittos = [
+      { src: './dittos/eevee_01_glaceon.png', top: '4%', left: '4%', cover: false },
+      { src: './dittos/eevee_02_leafeon.png', top: '5%', left: '22%', cover: false },
+      { src: './dittos/eevee_03_espeon.png', top: '4%', right: '22%', cover: false },
+      { src: './dittos/eevee_04_umbreon.png', top: '5%', right: '4%', cover: false },
+      { src: './dittos/eevee_05_ditto.png', top: '20%', left: '3%', cover: false },
+      { src: './dittos/eevee_06_eevee.png', top: '22%', right: '3%', cover: false },
+      { src: './dittos/eevee_07_sylveon.png', top: '38%', left: '2%', cover: false },
+      { src: './dittos/eevee_08_vaporeon.png', top: '39%', right: '2%', cover: false },
+      { src: './dittos/eevee_09_jolteon.png', top: '55%', left: '4%', cover: false },
+      { src: './dittos/eevee_10_flareon.png', top: '56%', right: '4%', cover: false },
+      { src: './dittos/plush1_01_pikachu.png', top: '72%', left: '3%', cover: true },
+      { src: './dittos/plush1_02_clefairy.png', top: '73%', right: '3%', cover: true },
+      { src: './dittos/plush1_03_bulbasaur.png', bottom: '4%', left: '5%', cover: true },
+      { src: './dittos/plush1_04_charmander.png', bottom: '3%', left: '22%', cover: true },
+      { src: './dittos/plush1_05_squirtle.png', bottom: '4%', right: '22%', cover: true },
+      { src: './dittos/plush2_01_angry.png', bottom: '3%', right: '5%', cover: true },
+      { src: './dittos/plush2_02_shy.png', top: '14%', left: '14%', cover: true },
+      { src: './dittos/plush2_03_happy.png', top: '15%', right: '14%', cover: true },
+      { src: './dittos/plush2_04_hips.png', bottom: '15%', left: '14%', cover: true },
+      { src: './dittos/plush2_05_wavy.png', bottom: '14%', right: '14%', cover: true }
+    ];
+
+    const dittoQuotes = [
+      '今天要穿暖暖喔 🧣',
+      '百變怪想跟妳貼貼 💜',
+      '變身成愛心送給妳 ♥',
+      '明天 19:00 見！✨',
+      '最喜歡妳了 ❤️',
+      '軟綿綿～聖誕快樂 🎄'
+    ];
+
+    scatteredDittos.forEach((d, idx) => {
+      const img = document.createElement('img');
+      img.src = d.src;
+      img.alt = '百變怪';
+      img.className = 'floating-ditto' + (d.cover ? ' cover' : '');
+      if (d.top) img.style.top = d.top;
+      if (d.bottom) img.style.bottom = d.bottom;
+      if (d.left) img.style.left = d.left;
+      if (d.right) img.style.right = d.right;
+      img.style.setProperty('--rot', `${(idx % 2 === 0 ? -1 : 1) * ((idx % 4) * 4 + 3)}deg`);
+      img.style.animationDelay = `${-(idx * 0.45)}s`;
+
+      img.addEventListener('click', (e) => {
+        const bubble = document.createElement('div');
+        bubble.className = 'ditto-bubble';
+        bubble.textContent = dittoQuotes[Math.floor(Math.random() * dittoQuotes.length)];
+        bubble.style.left = `${e.clientX}px`;
+        bubble.style.top = `${e.clientY - 12}px`;
+        document.body.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 1800);
+      });
+
+      document.body.appendChild(img);
+    });
+
+    // 5. 見面倒數計時器 (2026-12-25 19:00:00)
+    const countdownEl = document.getElementById('countdown-time');
+    const targetDate = new Date('2026-12-25T19:00:00+08:00').getTime();
+
+    function updateCountdown() {
+      const diff = targetDate - Date.now();
+      if (diff <= 0) {
+        countdownEl.textContent = '就是現在！出發約會去 💖';
+        return;
+      }
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+      countdownEl.textContent = `${hours} 小時 ${String(mins).padStart(2, '0')} 分 ${String(secs).padStart(2, '0')} 秒`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 6. 聖誕八音盒背景音樂 (Web Audio API)
+    const musicBtn = document.getElementById('music-toggle');
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let musicTimer = null;
+    let noteIdx = 0;
+
+    // We Wish You a Merry Christmas 簡譜頻率
+    const melody = [
+      [392, 0.4], [523.25, 0.4], [523.25, 0.2], [587.33, 0.2], [523.25, 0.2], [493.88, 0.2],
+      [440, 0.4], [440, 0.4], [440, 0.4],
+      [587.33, 0.4], [587.33, 0.2], [659.25, 0.2], [587.33, 0.2], [523.25, 0.2],
+      [493.88, 0.4], [392, 0.4], [392, 0.4],
+      [659.25, 0.4], [659.25, 0.2], [698.46, 0.2], [659.25, 0.2], [587.33, 0.2],
+      [523.25, 0.4], [440, 0.4], [392, 0.2], [392, 0.2],
+      [440, 0.4], [587.33, 0.4], [493.88, 0.4], [523.25, 0.8]
+    ];
+
+    function playNextNote() {
+      if (!isPlayingMusic || !audioCtx) return;
+      const [freq, dur] = melody[noteIdx % melody.length];
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur * 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+      noteIdx++;
+      musicTimer = setTimeout(playNextNote, dur * 1000);
+    }
+
+    function toggleMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      isPlayingMusic = !isPlayingMusic;
+      if (isPlayingMusic) {
+        musicBtn.textContent = '🔊 聖誕音樂播放中';
+        playNextNote();
+      } else {
+        musicBtn.textContent = '🎵 播放聖誕音樂';
+        clearTimeout(musicTimer);
+      }
+    }
+
+    musicBtn.addEventListener('click', toggleMusic);
+  </script>
+</body>
+</html>
